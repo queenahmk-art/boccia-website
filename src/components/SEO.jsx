@@ -64,7 +64,7 @@ export default function SEO() {
     upsertMeta("name", "twitter:title", seo.title);
     upsertMeta("name", "twitter:description", seo.description);
     upsertMeta("name", "twitter:image", OG_IMAGE_URL);
-    syncLink("canonical", seo.canonical);
+    syncLink("canonical", seo.noindex ? null : seo.canonical);
     syncLink("alternate", seo.zhUrl, "zh-Hant");
     syncLink("alternate", seo.enUrl, "en");
     syncLink("alternate", seo.zhUrl, "x-default");

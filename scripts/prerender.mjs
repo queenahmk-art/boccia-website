@@ -35,9 +35,9 @@ function createHead(seo, runtimeTags, structuredData) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="${escapeHtml(seo.description)}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="${seo.noindex ? "noindex, follow" : "index, follow"}" />
     <title>${escapeHtml(seo.title)}</title>
-    <link rel="canonical" href="${seo.canonical}" />
+    ${seo.noindex ? "" : `<link rel="canonical" href="${seo.canonical}" />`}
     ${alternateLinks}
     <meta property="og:type" content="${seo.ogType || "website"}" />
     <meta property="og:title" content="${escapeHtml(seo.title)}" />
@@ -79,11 +79,11 @@ function renderDocument(template, route, appHtml) {
     .replace(rootTag, `<div id="root">${appHtml}</div>`);
 }
 
-async function writeRoute(route, template, render) {
+async function writeRoute(route, template, render, outputFile) {
   const appHtml = resolveAssetUrls(render(route));
-  const output = route === "/"
+  const output = outputFile || (route === "/"
     ? path.join(dist, "index.html")
-    : path.join(dist, route.replace(/^\//, ""), "index.html");
+    : path.join(dist, route.replace(/^\//, ""), "index.html"));
 
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, renderDocument(template, route, appHtml));
@@ -112,6 +112,8 @@ try {
   for (const route of staticRoutes) {
     await writeRoute(route, template, render);
   }
+  await writeRoute("/404", template, render, path.join(dist, "404.html"));
+  await writeRoute("/en/404", template, render, path.join(dist, "en", "404.html"));
   console.log(`Prerendered ${staticRoutes.length} routes.`);
 } finally {
   await vite.close();

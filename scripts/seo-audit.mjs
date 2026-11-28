@@ -207,12 +207,22 @@ async function validateSitemap() {
 async function validateStaticFiles() {
   const robots = await readRequired("robots.txt");
   const cname = await readRequired("CNAME");
-  const notFound = await readRequired("404.html");
 
   if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail("robots.txt", "does not reference the canonical sitemap");
   if (cname.trim() !== "hkboccia.com.hk") fail("CNAME", "does not contain hkboccia.com.hk");
-  if (!notFound.includes('name="robots" content="noindex, follow"')) fail("404.html", "must include noindex, follow");
-  if (notFound.includes('rel="canonical"')) fail("404.html", "must not canonicalise to another page");
+  for (const [file, lang, title] of [
+    ["404.html", "zh-Hant-HK", "找不到頁面"],
+    ["en/404.html", "en-HK", "Page not found"],
+  ]) {
+    const notFound = await readRequired(file);
+    assertIncludes(file, notFound, 'name="robots" content="noindex, follow"', "noindex, follow");
+    assertIncludes(file, notFound, `<html lang="${lang}">`, "localised document language");
+    assertIncludes(file, notFound, `<h1>${title}</h1>`, "prerendered not-found heading");
+    if (notFound.includes('rel="canonical"')) fail(file, "must not canonicalise to another page");
+    if (notFound.includes("sessionStorage.redirect") || notFound.includes("location.replace")) {
+      fail(file, "must display the error page without redirecting");
+    }
+  }
 
   const rootEntries = await readdir(dist, { withFileTypes: true });
   const routeDirectories = rootEntries.filter((entry) => entry.isDirectory() && entry.name !== "assets" && entry.name !== ".vite").map((entry) => entry.name);
