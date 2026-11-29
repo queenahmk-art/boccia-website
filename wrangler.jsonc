@@ -1,6 +1,11 @@
 {
   "name": "boccia-website",
   "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "hkboccia.com.hk", "custom_domain": true },
+    { "pattern": "www.hkboccia.com.hk", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
