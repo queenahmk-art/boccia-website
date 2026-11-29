@@ -43,6 +43,27 @@ https://boccia-website.queenahmk.workers.dev/.
   Cloudflare-IP checks retain normal TLS validation; these do not prove that
   every resolver has finished propagating.
 
+## Content verification before the GitHub update
+
+On 29 November 2026, the local build was compared with the production
+Cloudflare endpoint using SHA-256 hashes. All 50 public build files matched
+byte for byte, including the 23 prerendered routes, both localized error
+pages, images, CSS, JavaScript, robots.txt, sitemap and verification file.
+The error documents were checked through nonexistent routes; Cloudflare's
+canonical redirect was followed for the Google verification file. The
+internal Vite manifest and GitHub Pages CNAME metadata were excluded.
+TLS validation remained enabled when resolving the production hostname to
+its published Cloudflare IP while the local resolver retained stale data.
+
+The website source under `src`, `public` and `scripts`, the HTML entry point,
+package files and Vite configuration were unchanged from GitHub main
+`7c8e00970503300b57286a5ca2c95f61c534ed29`. The repository update only records
+the Worker custom domains and this operational runbook.
+
+Build, SEO audit, workflow security audit and all nine security tests passed.
+The Codex Security plugin diff scan could not start because it did not
+recognize the Git worktree; no successful plugin scan is claimed.
+
 ## Remaining propagation and DNSSEC checks
 
 1. Recheck normal DNS resolution from independent resolvers and the local
